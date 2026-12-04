@@ -140,6 +140,13 @@ html{background:var(--bg)}
 .fridge .cook{border-color:transparent}
 svg text{stroke:var(--bg)}
 </style>
+<script>
+(function(){var T=window.Telegram&&Telegram.WebApp,C=T&&T.CloudStorage;if(!C||!T.initData)return;
+var K=['plan.checks2','plan.meas','plan.menu','plan.shop2','plan.wake'];
+try{C.getItems(K.map(function(k){return k.replace('.','_')}),function(e,v){if(e||!v)return;var ch=false;
+K.forEach(function(k){var c=v[k.replace('.','_')];if(c&&localStorage.getItem(k)==null){localStorage.setItem(k,c);ch=true}});
+if(ch)location.reload()})}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="band top"><div class="wrap">
@@ -443,7 +450,7 @@ svg text{stroke:var(--bg)}
 
 <script>
 {
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}try{const C=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData&&Telegram.WebApp.CloudStorage;if(C){let x=v;if(k==='plan.checks2'){const w=Math.floor((Date.now()/864e5+3)/7);x={};for(const i in v)if(+i.slice(1,i.indexOf('_'))>=w-1)x[i]=v[i]}const j=JSON.stringify(x);if(j.length<4000)C.setItem(k.replace('.','_'),j)}}catch(e){}}};
 
 const weekNo=Math.floor((Date.now()/864e5+3)/7),today=(new Date().getDay()+6)%7;
 const W_A=[
