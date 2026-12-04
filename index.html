@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>План Светки-конфетки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, как родное приложение iPhone: спокойно, чисто, привычно
+   IDEA приложение «Здоровье» + «Напоминания»: сгруппированные списки, сегменты, нижняя панель вкладок
+   PICTURE круг суток как кольца активности, неделя карточками-виджетами
+   COLOUR системный серый фон, белые карточки (ночью чёрный и графит), розовый #ff2d55 как акцент, системные цвета в круге
+   TYPE системный шрифт iPhone (-apple-system), Inter как запасной
+   LAYOUT большой заголовок, виджеты-цифры, контент группами; вкладки внизу, как в iOS */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000,#fff);--mute:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--line:light-dark(#e5e5ea,#38383a);--wine:light-dark(#ff2d55,#ff375f);--wine2:light-dark(#ffe5ea,#3a1820);--gold:light-dark(#ff9500,#ff9f0a);--edge:var(--sep);--chill:var(--line);--sleep:light-dark(#5856d6,#5e5ce6);--work:light-dark(#007aff,#0a84ff);--train:light-dark(#ff2d55,#ff375f);--food:light-dark(#ff9500,#ff9f0a);--head:light-dark(#af52de,#bf5af2);--proj:light-dark(#30b0c7,#40c8e0);--home:light-dark(#8e8e93,#636366);--chillr:light-dark(#aeaeb2,#48484a);--blur:light-dark(#f9f9f9d9,#1d1d1dd9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+h1,h2,h3,.px{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(30px,4.5vw,40px);font-weight:700;text-wrap:balance}
+h2{font-size:28px;font-weight:700;margin-bottom:4px}
+h3{font-size:20px;font-weight:600;margin-bottom:10px;color:var(--ink)}
+p{margin:.3em 0}
+b{font-weight:600}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.lead{color:var(--mute);max-width:64ch;font-size:16px}
+.note{font-size:15px;color:var(--mute)}
+.box{background:var(--card);border-radius:14px;padding:16px 18px}
+.top{padding-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:18px}
+.kpi{background:var(--card);border-radius:14px;padding:12px 14px}
+.kpi .px{font-size:clamp(22px,2.6vw,28px);font-weight:700;color:var(--wine);white-space:nowrap}
+.kpi span{display:block;font-size:14px;color:var(--mute)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--blur);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:720px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;min-height:56px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500;line-height:1.1;text-align:center}
+.nav a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{color:var(--wine)}
+.nav a:focus-visible{outline:2px solid var(--wine);outline-offset:-4px;border-radius:10px}
+.pane[hidden]{display:none}
+.hot{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.slot{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:14px;min-height:108px;padding:12px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.slot b{font-size:22px;font-weight:700}
+.slot .tg{font-size:13px;font-weight:600;color:var(--wine)}
+.slot.R .tg{color:var(--mute)}
+.slot small{font-size:13px;color:var(--mute);line-height:1.25}
+.slot.sel{box-shadow:0 0 0 2.5px var(--wine)}
+.slot:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.slot .today{font-size:13px;color:#fff;background:var(--wine);border-radius:99px;padding:1px 9px;margin-top:4px}
+.panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.stack3{display:grid;gap:16px;align-content:start}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ex,.sched,.shop{list-style:none;padding:0;margin:0}
+.ex li,.shop li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:11px 0;border-bottom:.5px solid var(--line)}
+.ex li:last-child,.shop li:last-child,.sched li:last-child{border-bottom:0}
+.ex label,.shop label{flex:1;cursor:pointer}
+.ex .r{color:var(--mute);text-align:right;max-width:62%}
+.shop .q{color:var(--mute);white-space:nowrap;font-size:15px}
+.ex li.done label{color:var(--mute);text-decoration:line-through}
+input[type=checkbox]{appearance:none;width:24px;height:24px;flex:none;border:1.5px solid var(--sep);border-radius:50%;background:transparent;cursor:pointer;display:grid;place-content:center;margin:0}
+input[type=checkbox]:checked{background:var(--wine);border-color:var(--wine)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.btn{font:600 16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--wine2);color:var(--wine);cursor:pointer}
+.btn:active{opacity:.6}
+.btn:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.how{font:500 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-height:36px;padding:0 12px;border:0;border-radius:99px;background:var(--card2);color:var(--wine);cursor:pointer;flex:none}
+.how:focus-visible{outline:2px solid var(--wine)}
+.vid{display:inline-block;margin-top:8px;color:var(--wine);font-weight:600;text-decoration:none;min-height:32px}
+.vid:focus-visible{outline:2px solid var(--wine)}
+.hw{flex-basis:100%;margin:0 0 2px 36px;padding:10px 12px;background:var(--card2);border-radius:10px;font-size:15px;line-height:1.5}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:light-dark(#7676801f,#7676803d);border-radius:10px;margin:0 0 14px}
+.tab{font:500 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;min-width:48px;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.tab.on{background:light-dark(#fff,#636366);font-weight:600;box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
+.tab:focus-visible{outline:2px solid var(--wine)}
+.slider{display:flex;gap:14px;align-items:center;margin:0 0 14px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:8px 16px}
+.slider label{font-weight:600}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--wine);height:44px}
+.dial{min-height:400px;aspect-ratio:1/1;max-width:480px;margin:0 auto}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;margin-top:10px;color:var(--mute);justify-content:center}
+.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sched li{display:grid;grid-template-columns:3.6em 10px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:.5px solid var(--line);align-items:start}
+.sched .t{font-size:17px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sched .dot{width:10px;height:10px;border-radius:50%;margin-top:7px}
+.sched .anchor .t{color:var(--wine)}
+.sched small{display:block;color:var(--mute);font-size:15px}
+.fridge{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.fridge div{border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.25;background:var(--card2)}
+.fridge b{display:block;font-size:17px}
+.fridge .cook{background:var(--wine);color:#fff}
+.fridge .fz{background:light-dark(#dcecff,#0a2a4a)}
+.box ol{margin:6px 0 0;padding-left:1.3em}.box ol li{margin:8px 0}
+.box ol li::marker{color:var(--wine);font-weight:600}
+.grp{margin:14px 0 6px;font-weight:600;color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);padding:7px 12px;border-radius:99px;font-size:15px}
+.chip i{font-style:normal;color:var(--mute);margin-left:6px;white-space:nowrap}
+.chip.bad{color:var(--mute)}
+.ach{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ach div{background:var(--card);border-radius:14px;padding:14px 16px}
+.ach .wk{font-size:14px;color:var(--wine);font-weight:600}
+.ach b{display:block;font-size:19px;margin:2px 0}
+.ach p{font-size:15px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;border-bottom:.5px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td input{width:100%;min-width:4.5em;font:16px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 10px;border:0;border-radius:8px;background:var(--card2);color:var(--ink)}
+td input:focus{outline:2px solid var(--wine)}
+td:first-child{white-space:nowrap;font-weight:600}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif}
+@media(max-width:820px){.two,.panel{grid-template-columns:minmax(0,1fr)}.ach{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hot{grid-template-columns:repeat(4,minmax(0,1fr))}.slot{min-height:96px}.fridge{grid-template-columns:repeat(4,minmax(0,1fr))}.ach{grid-template-columns:minmax(0,1fr)}table{font-size:14px}td input{min-width:3.6em;padding:6px}.ex .r{max-width:none}.dial{min-height:320px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Liquid Glass */
+:root{--card:light-dark(rgba(255,255,255,.58),rgba(44,44,52,.42));--card2:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));--glassb:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));--hl:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.18));--shadow:light-dark(rgba(80,40,90,.10),rgba(0,0,0,.45));--bg:light-dark(#f6f1f8,#06060a)}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(circle at 12% 8%,light-dark(#ffb3c8,#ff2d5550) 0,transparent 38%),radial-gradient(circle at 88% 18%,light-dark(#cbbcff,#5e5ce655) 0,transparent 42%),radial-gradient(circle at 30% 70%,light-dark(#ffd9b8,#ff9f0a30) 0,transparent 40%),radial-gradient(circle at 80% 92%,light-dark(#b3dcff,#0a84ff40) 0,transparent 45%),var(--bg)}
+body{background:transparent;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+html{background:var(--bg)}
+.box,.kpi,.slot,.ach div,.slider{background:var(--card);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--glassb);box-shadow:inset 0 1px 0 var(--hl),0 10px 30px var(--shadow);border-radius:24px}
+.kpi{border-radius:20px}
+.slot{border-radius:22px}
+.slot.sel{box-shadow:inset 0 1px 0 var(--hl),0 0 0 2.5px var(--wine),0 10px 30px var(--shadow)}
+.nav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:6px;border-radius:32px;background:light-dark(rgba(255,255,255,.55),rgba(40,40,48,.5));-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);border:1px solid var(--glassb);box-shadow:inset 0 1px 0 var(--hl),0 12px 36px var(--shadow)}
+.nav .wrap{padding:0;gap:2px}
+.nav a{border-radius:26px;min-height:54px;padding:6px 2px 5px}
+.nav a.on{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 var(--hl),0 2px 10px var(--shadow)}
+.tabs{border-radius:99px;padding:4px;background:var(--card);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glassb);box-shadow:inset 0 1px 0 var(--hl)}
+.tab{border-radius:99px;min-height:38px}
+.tab.on{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.2));box-shadow:inset 0 1px 0 var(--hl),0 3px 10px var(--shadow)}
+.btn{border-radius:99px;background:light-dark(rgba(255,45,85,.12),rgba(255,55,95,.2));border:1px solid var(--glassb)}
+.how{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));border:1px solid var(--glassb)}
+.hw,.chip,.fridge div,td input{border:1px solid var(--glassb)}
+.hw{border-radius:16px}
+.fridge div{border-radius:14px}
+.fridge .cook{border-color:transparent}
+svg text{stroke:var(--bg)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>План Светки-конфетки</h1>
+  <div class="kpis">
+    <div class="kpi"><div class="px">1700–1800</div><span>ккал в день</span></div>
+    <div class="kpi"><div class="px">120–140 г</div><span>белка в день</span></div>
+    <div class="kpi"><div class="px">4 × 55 мин</div><span>тренировки в неделю</span></div>
+    <div class="kpi"><div class="px">08:00</div><span>подъём</span></div>
+  </div>
+</div></header>
+
+<nav class="nav" aria-label="Разделы"><div class="wrap">
+  <a href="#day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</a><a href="#train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Спорт</a><a href="#food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 3c-2.5 2-2.5 7 0 9v9"/></svg>Еда</a><a href="#out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1.5 7a4.5 4.5 0 0 1-9 0zM12 14.5V21M8 21h8"/></svg>Выходы</a><a href="#head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Голова</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M11 20V6M17 20v-11M3 20h18"/></svg>Прогресс</a>
+</div></nav>
+
+<main>
+<section class="band pane" id="p-train"><div class="wrap">
+  <div class="hot" id="week"></div>
+  <div class="panel">
+    <div class="box"><h3 id="dTitle"></h3><ul class="ex" id="ex"></ul>
+      <p style="margin-top:14px"><button class="btn" id="reset" type="button">Снять галочки</button></p></div>
+    <div class="stack3">
+      <div class="box">
+        <h3>Правила</h3>
+        <ul class="ex">
+          <li><label>Отдых между подходами</label><span class="r">30–45 сек</span></li>
+          <li><label>Последний подход</label><span class="r">до отказа</span></li>
+          <li><label>Вниз медленно</label><span class="r">3 сек</span></li>
+          <li><label>Рюкзак, бутылки по 1,5 л</label><span class="r">3–6 кг</span></li>
+          <li><label>Первые 2 недели</label><span class="r">−1 подход, без отказа</span></li>
+          <li><label>Стало легко</label><span class="r">+2 повтора или +1 бутылка</span></li>
+        </ul>
+        <p class="note" style="margin-top:10px">Пресс держит талию, но живот плоским делает еда.</p>
+        <p class="grp">Спина</p>
+        <p class="note">Щемит — остановись, через боль не делать. Помогают птица-собака и ягодичный мост. Стреляет в ногу или немеет — к врачу.</p>
+        <p class="grp">Цикл</p>
+        <p class="note">В тяжёлые дни по Flo можно сделать 15-минутный минимум.</p>
+      </div>
+      <div class="box">
+        <h3>Нет сил на полную</h3>
+        <p class="note">В тот же день вместо тренировки, 3 круга. Завтра по плану.</p>
+        <div class="chips" style="margin-top:8px"><span class="chip">Приседания <i>20</i></span><span class="chip">Мост <i>15</i></span><span class="chip">Отжимания <i>10</i></span><span class="chip">Планка <i>40 сек</i></span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-day"><div class="wrap">
+  <div class="two">
+    <div class="box"><p class="grp" id="tDate" style="margin-top:0"></p><h3 id="tNow"></h3><p class="note" id="tNext"></p></div>
+    <div class="box"><p class="grp" style="margin-top:0">Тренировка</p><h3 id="tTrain"></h3><p class="note" id="tTrainSub"></p><p style="margin-top:10px"><a class="btn" href="#train" style="display:inline-flex;align-items:center;text-decoration:none">Открыть упражнения</a></p></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="box"><h3>Еда сегодня</h3><ul class="sched" id="eatToday"></ul></div>
+    <div class="box">
+      <h3>Сбилась? Вернуться за минуту</h3>
+      <ul class="ex">
+        <li><label><b>Не ждать понедельника</b></label><span class="r">вернуться с ближайшего пункта расписания</span></li>
+        <li><label><b>Пропустила тренировку</b></label><span class="r">не догонять, делать ту, что стоит сегодня</span></li>
+        <li><label><b>Перерыв больше недели</b></label><span class="r">первую неделю на подход меньше</span></li>
+        <li><label><b>Контейнеры кончились</b></label><span class="r">аварийная еда, готовка в ближайший свободный день</span></li>
+        <li><label><b>Легла поздно</b></label><span class="r">подъём всё равно в 08:00</span></li>
+        <li><label><b>Сорвалась</b></label><span class="r">80% дней по плану уже дают результат</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="box" style="margin-top:16px">
+    <h3>Напоминания на iPhone</h3>
+    <p class="note">Проще всего сказать Siri: «Напомни каждый день в 8 утра выпить креатин». Или в «Напоминаниях»: новое → Дата и время → Повтор → Настроить → выбрать дни.</p>
+    <ul class="ex">
+      <li><label><b>Каждый день 08:00</b></label><span class="r">креатин, шторы, вода</span></li>
+      <li><label><b>Пн, Вт, Чт, Пт 08:15</b></label><span class="r">тренировка</span></li>
+      <li><label><b>Ср, Сб, Вс 08:15</b></label><span class="r">пресс и растяжка</span></li>
+      <li><label><b>Каждый день 20:15</b></label><span class="r">творог с ягодами</span></li>
+      <li><label><b>Каждый день 22:45</b></label><span class="r">растяжка, уход, выгрузка мыслей</span></li>
+      <li><label><b>Ср 20:00</b></label><span class="r">переложить контейнеры из морозилки</span></li>
+      <li><label><b>Сб 13:45</b></label><span class="r">покупки по списку</span></li>
+      <li><label><b>Вс 09:15</b></label><span class="r">готовка на неделю</span></li>
+      <li><label><b>Раз в 2 недели, Сб 08:00</b></label><span class="r">замеры и фото</span></li>
+    </ul>
+  </div>
+  <h2 style="margin:30px 0 12px">Расписание</h2>
+  <div class="slider"><label for="wake">Подъём</label><input type="range" id="wake" min="6" max="12" step="0.5" value="8"><span class="px" id="wakeOut" style="font-size:24px"></span></div>
+  <div class="tabs" id="dtabs" role="group" aria-label="День недели"></div>
+  <p class="px" id="free" style="font-size:20px;margin:0 0 10px"></p>
+  <div class="two">
+    <div><div class="fig dial"><svg id="ring" role="img" aria-label="Круг суток"></svg></div><div class="legend" id="legend"></div></div>
+    <div class="box"><ul class="sched" id="sched"></ul></div>
+  </div>
+  <p class="note" style="margin-top:14px">Позвали гулять в любой день: тренировку сделать до выхода, проекты и отдых сдвинуть, подъём завтра обычный.</p>
+  <div class="box" style="margin-top:18px">
+    <h3>Засыпать с ТикТоком, но вовремя</h3>
+    <ul class="ex">
+      <li><label><b>23:00</b></label><span class="r">режим сна на телефоне: чёрно-белый экран, тише уведомления</span></li>
+      <li><label><b>В кровати</b></label><span class="r">можно листать, но яркость на минимум</span></li>
+      <li><label><b>Не засыпается</b></label><span class="r">видео или подкаст со звуком и таймером сна 20 мин, экран выключен</span></li>
+      <li><label><b>Главное</b></label><span class="r">подъём в 08:00 даже после поздней ночи, тогда к 23:30 будет клонить в сон само</span></li>
+    </ul>
+    <p class="grp">Настроить на iPhone один раз</p>
+    <ol>
+      <li>Настройки → Фокусирование → Сон → расписание 23:00–08:00.</li>
+      <li>Настройки → Универсальный доступ → Дисплей и размер текста → Светофильтры → выбрать «Оттенки серого», сам переключатель оставить выключенным.</li>
+      <li>Приложение «Команды» → Автоматизация → «Сон включается» → действие «Светофильтры: включить». Вторая автоматизация «Сон выключается» → «выключить».</li>
+      <li>План на экран «Домой»: открыть ссылку в Safari → Поделиться → «На экран Домой».</li>
+    </ol>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="box">
+      <h3>Лицо</h3>
+      <p class="grp">Утром, 2 минуты</p>
+      <ul class="ex">
+        <li><label>Умыться тёплой водой или пенкой</label></li>
+        <li><label>Jigott Snail Skin, тонер</label><span class="r">ладонями или диском</span></li>
+        <li><label>Jigott Snail Lotion</label><span class="r">пара капель</span></li>
+        <li><label>SPF 30–50</label><span class="r">купить, если выходишь днём или сидишь у окна</span></li>
+      </ul>
+      <p class="grp">Вечером, 3 минуты</p>
+      <ul class="ex">
+        <li><label>Умыться пенкой, смыть макияж</label><span class="r">пенку купить</span></li>
+        <li><label>Jigott Snail Skin, тонер</label></li>
+        <li><label>Jigott Snail Lotion</label></li>
+        <li><label>Jigott Snail Active Emulsion Cream</label><span class="r">тонким слоем</span></li>
+      </ul>
+      <p class="note" style="margin-top:8px">Патчи ZOZU — 15 мин во время завтрака, после выхода или недосыпа. Мини-бутылочки Jigott держать в сумке, если остаёшься в гостях.</p>
+    </div>
+    <div class="box">
+      <h3>Тело и волосы</h3>
+      <ul class="ex">
+        <li><label><b>Душ после тренировки</b></label><span class="r">гель Lumière Prestige</span></li>
+        <li><label><b>Голова</b></label><span class="r">когда грязная: Ollin на кожу головы, L’Oréal бальзам на длину 1–2 мин</span></li>
+        <li><label><b>Скраб</b></label><span class="r">Ср и Вс на влажную кожу, не в день бритья</span></li>
+        <li><label><b>Дезодорант Rexona</b></label><span class="r">утром на сухую кожу</span></li>
+        <li><label><b>Lost Cherry</b></label><span class="r">2–3 пшика на шею и запястья перед выходом</span></li>
+      </ul>
+      <p class="note" style="margin-top:8px">Аромат сладкий и стойкий, больше трёх пшиков — уже много. Хранить не в ванной: от тепла и влаги портится.</p>
+      <p class="grp">Чего не хватает</p>
+      <div class="chips"><span class="chip">Мягкий гель для умывания</span><span class="chip">Крем с SPF для лица</span><span class="chip">Маска для осветлённых волос <i>1 раз в неделю</i></span><span class="chip">Термозащита <i>перед феном</i></span></div>
+      <p class="note" style="margin-top:10px">Кожа то сухая, то жирная, и высыпания перед месячными — это обычная комбинированная кожа и гормоны. В неделю перед месячными по Flo: не трогать прыщи, не тереть лицо, точечно средство с салициловой кислотой. Волосы осветлённые: если желтят, фиолетовый шампунь раз в неделю.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-food"><div class="wrap">
+  <h2>Меню недели</h2>
+  <p class="lead">4 меню по кругу, каждую неделю новое. Готовишь 2 блюда раз в неделю в любой свободный день. Калории у всех меню примерно одинаковые.</p>
+  <div class="tabs" id="mtabs" role="group" aria-label="Меню" style="margin-top:14px"></div>
+
+  <div class="two" style="margin-top:8px">
+    <div class="box">
+      <h3>Как есть каждый день</h3>
+      <ul class="sched" id="eat"></ul>
+      <p class="note" style="margin-top:10px">Итого ~1650 ккал и ~135 г белка, плюс фрукт или вкусняшка — около 1750–1800. Чай без сахара сколько хочешь, вечером травяной. Креатин 3–5 г, витамин D, магний вечером.</p>
+    </div>
+    <div class="box">
+      <h3>Покупки на это меню</h3>
+      <ul class="shop" id="shop"></ul>
+      <p class="grp">Каждую неделю</p>
+      <ul class="shop" id="shop2"></ul>
+      <p class="grp">Купить один раз</p>
+      <div class="chips"><span class="chip">20 контейнеров по 750 мл <i>для морозилки и микроволновки</i></span></div>
+      <p style="margin-top:14px"><button class="btn" id="shopReset" type="button">Очистить галочки</button></p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:22px">
+    <div class="box">
+      <h3 id="cookTitle">Готовка, ~2 часа</h3>
+      <ol id="cook"></ol>
+      <p class="grp">Твоя кухня</p>
+      <p class="note">Казан небольшой: рагу, чили, плов и тефтели в соусе готовь в 2 захода или в форме в духовке. Аэрогриль заменяет духовку партиями: курица 180° 20–25 мин, рыба 180° 12 мин, картофель и овощи 200° 15–20 мин, масла 1 ч.л. на партию. Еду из контейнера греть в микроволновке 2–3 мин.</p>
+      <h3 style="margin-top:18px">Разложить</h3>
+      <div class="fridge">
+        <div class="cook"><b>0</b>готовка</div><div><b>1</b>холод.</div><div><b>2</b>холод.</div><div><b>3</b>холод.</div>
+        <div class="fz"><b>4</b>моро&shy;зилка</div><div class="fz"><b>5</b>моро&shy;зилка</div><div class="fz"><b>6</b>моро&shy;зилка</div>
+      </div>
+      <p class="note">19 контейнеров: 7 обедов, 6 маленьких и 6 больших порций второго блюда. 11 в холодильник, 8 в морозилку, вечером 3-го дня переложить. Готовку можно разбить на 2 раза по часу, по блюду.</p>
+    </div>
+    <div class="box">
+      <h3>Соль, масло, специи</h3>
+      <ul class="ex">
+        <li><label><b>Соль</b></label><span class="r">1 ч.л. на 1 кг мяса, ½ ч.л. на кастрюлю крупы</span></li>
+        <li><label><b>Масло</b></label><span class="r">1 ст.л. на сковороду или противень, отмерять ложкой</span></li>
+        <li><label><b>Специи</b></label><span class="r">без калорий, сколько нравится</span></li>
+        <li><label><b>Соевый соус</b></label><span class="r">уже солёный, соль не добавлять</span></li>
+      </ul>
+      <p class="note" style="margin-top:10px">Масла за готовку 3–4 ложки, это ~60 ккал в день, уже в расчёте. Соли ~3 г в день, это норма. В тарелке не досаливать. В готовых смесях специй соль не должна стоять первой в составе.</p>
+      <p class="grp">Держать дома, хватит на месяцы</p>
+      <div class="chips"><span class="chip">Соль</span><span class="chip">Чёрный перец</span><span class="chip">Паприка</span><span class="chip">Сушёный чеснок</span><span class="chip">Итальянские травы</span><span class="chip">Зира</span><span class="chip">Карри</span><span class="chip">Хмели-сунели</span><span class="chip">Соевый соус</span><span class="chip">Мёд</span><span class="chip">Подсолнечное или оливковое масло</span></div>
+    </div>
+  </div>
+
+  <div class="box" style="margin-top:22px">
+    <h3>Вкусняшки</h3>
+    <p class="note">До 150 ккал в день вместо фрукта, лучше после ужина, а не из пачки за компом. Брать порционно, не большие упаковки.</p>
+    <p class="grp">Около 150 ккал</p>
+    <div class="chips"><span class="chip">Тёмный шоколад <i>25 г</i></span><span class="chip">Зефир или пастила <i>2 шт</i></span><span class="chip">Мармелад <i>40 г</i></span><span class="chip">Сорбет <i>120 г</i></span><span class="chip">Попкорн без сахара <i>30 г</i></span><span class="chip">Чипсы <i>30 г, маленькая пачка</i></span><span class="chip">Протеиновый батончик <i>+20 г белка</i></span><span class="chip">Скир или творожный десерт</span><span class="chip">Копчёная рыба <i>50 г, солёная</i></span></div>
+    <p class="grp">Лучше на свободный день</p>
+    <div class="chips"><span class="chip bad">Сникерс и шоколадные батончики <i>~250</i></span><span class="chip bad">Глазированный сырок <i>~180</i></span><span class="chip bad">Круассан, выпечка <i>300+</i></span><span class="chip bad">Торт, кусок <i>350+</i></span><span class="chip bad">Печенье «пару штук» <i>200+</i></span></div>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-out"><div class="wrap">
+  <p class="lead"><b>Одна свободная еда в неделю</b> без правил. На остальные выходы просто выбирай из левых колонок.</p>
+  <div class="two" style="margin-top:16px">
+    <div class="box">
+      <h3>Напитки</h3>
+      <p class="grp">Лучший выбор</p>
+      <div class="chips"><span class="chip">Крепкое + кола зеро или содовая <i>~110</i></span><span class="chip">Сухое вино, брют <i>~115</i></span><span class="chip">Апероль <i>~170</i></span><span class="chip">Крепкое + тоник <i>~180</i></span></div>
+      <p class="grp">Нормально</p>
+      <div class="chips"><span class="chip">Светлое пиво 0,5 <i>~210</i></span><span class="chip">Мохито, полусладкое <i>~220</i></span><span class="chip">Сидр, крафт 0,5 <i>~280</i></span></div>
+      <p class="grp">Самое калорийное</p>
+      <div class="chips"><span class="chip bad">Лонг-айленд, пина колада, сливочные <i>~450</i></span><span class="chip bad">Сладкие шоты <i>~100 за шот</i></span></div>
+      <p class="note" style="margin-top:12px">ккал за порцию. Вечер до талого на «лучшем выборе» — около 1000 ккал, на сладких коктейлях — 3000.</p>
+    </div>
+    <div class="box">
+      <h3>Еда в заведениях</h3>
+      <p class="grp">Бери смело</p>
+      <div class="chips"><span class="chip">Шашлык, гриль, стейк + салат</span><span class="chip">Рыба на гриле</span><span class="chip">Поке с курицей</span><span class="chip">Пхали, лобио</span></div>
+      <p class="grp">В меру</p>
+      <div class="chips"><span class="chip">Бургер с салатом</span><span class="chip">Пицца 2–3 куска</span><span class="chip">Шаурма</span><span class="chip">Хачапури на компанию</span><span class="chip">Десерт на двоих</span></div>
+      <p class="grp">Ловушки</p>
+      <div class="chips"><span class="chip bad">Гренки, чипсы, фри</span><span class="chip bad">Наггетсы, крылья</span><span class="chip bad">Сливочные пасты</span></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:22px">
+  <div class="box">
+    <h3>Позвали внезапно</h3>
+    <ul class="ex">
+      <li><label><b>Тренировка</b></label><span class="r">до выхода, хоть 15-минутный минимум</span></li>
+      <li><label><b>Готовка в этот день</b></label><span class="r">переносится на ближайший свободный</span></li>
+      <li><label><b>Контейнеры кончились</b></label><span class="r">аварийная еда ниже, 2–3 дня можно</span></li>
+    </ul>
+    <p class="grp">Аварийная еда без готовки</p>
+    <div class="chips"><span class="chip">Творог + ягоды</span><span class="chip">Тунец + хлебцы</span><span class="chip">Варёные яйца</span><span class="chip">Курица-гриль из магазина</span><span class="chip">Замороженные овощи в микроволновке</span><span class="chip">Скир, греческий йогурт</span></div>
+  </div>
+  <div class="box">
+    <h3>Вечер до талого</h3>
+    <ul class="ex">
+      <li><label><b>До выхода</b></label><span class="r">поесть контейнер или творог</span></li>
+      <li><label><b>Ночью дома</b></label><span class="r">творог или тунец вместо шаурмы</span></li>
+      <li><label><b>Утром</b></label><span class="r">подъём максимум +1 час, обычные контейнеры</span></li>
+      <li><label><b>Тренировка</b></label><span class="r">15-минутный минимум, без голодовки</span></li>
+      <li><label><b>Как часто</b></label><span class="r">раз в 2–3 недели прогресс почти не страдает</span></li>
+    </ul>
+  </div>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-head"><div class="wrap two">
+  <div class="box">
+    <h3>Каждый день</h3>
+    <ul class="ex">
+      <li><label><b>Одна заметка для всего</b></label><span class="r">мысль пришла — записала</span></li>
+      <li><label><b>Время тревоги</b></label><span class="r">15 мин после ужина</span></li>
+      <li><label><b>Выгрузка перед сном</b></label><span class="r">5 мин на бумагу</span></li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Когда накрыло</h3>
+    <ul class="ex">
+      <li><label><b>Дыхание</b></label><span class="r">2 вдоха носом, долгий выдох ртом ×5</span></li>
+      <li><label><b>Мысль не отпускает</b></label><span class="r">«подумаю в своё время»</span></li>
+      <li><label><b>Через месяц не тише</b></label><span class="r">психотерапевт, КПТ</span></li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Работа без перфекционизма</h3>
+    <ul class="ex">
+      <li><label><b>До начала</b></label><span class="r">оценить часы ×1,3, это лимит</span></li>
+      <li><label><b>Что значит «готово»</b></label><span class="r">3–5 пунктов от заказчика, записать</span></li>
+      <li><label><b>Лимит вышел</b></label><span class="r">отправить, правки по запросу</span></li>
+      <li><label><b>Своя ставка</b></label><span class="r">деньги ÷ часы. Мало — поднять цены</span></li>
+    </ul>
+    <p class="note" style="margin-top:10px">Заказчик видит разницу между 90% и 100% гораздо реже, чем кажется.</p>
+  </div>
+  <div class="box">
+    <h3>Мнение людей и отношения</h3>
+    <ul class="ex">
+      <li><label><b>Факт или догадка</b></label><span class="r">записать мысль и рядом, что знаю точно</span></li>
+      <li><label><b>Не отвечать сразу</b></label><span class="r">на тревожное сообщение через 15 мин</span></li>
+      <li><label><b>После выхода</b></label><span class="r">ничего не решать про отношения</span></li>
+    </ul>
+    <p class="note" style="margin-top:10px">Тревога о мнении других — то, с чем КПТ-терапевт работает лучше всего.</p>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-progress"><div class="wrap">
+  <div class="ach" id="ach"></div>
+  <div class="two" style="margin-top:30px">
+    <div class="box">
+      <h3>Замеры раз в 2 недели</h3>
+      <p class="note">Талия — самое узкое место, живот — по пупку (нижнее «пузико» на 5 см больше, его тоже можно отмечать для себя), ягодицы — по самой выступающей точке, бедро — самое широкое место. Утром натощак + фото спереди и сбоку. Мерить в одну фазу цикла, лучше через неделю после месячных: перед ними вес и живот +1–2 кг воды.</p>
+      <div class="scroll"><table><thead><tr><th>Неделя</th><th>Талия</th><th>Живот</th><th>Ягодицы</th><th>Бедро</th><th>Вес</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+    <div class="box"><h3>Талия и живот, см</h3><div class="fig"><svg id="cs" role="img" aria-label="График замеров"></svg></div></div>
+  </div>
+</div></section>
+</main>
+
+<script>
+{
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const weekNo=Math.floor((Date.now()/864e5+3)/7),today=(new Date().getDay()+6)%7;
+const W_A=[
+ ['Разминка','5 мин','Круги плечами, тазом и коленями по 10. Кошка-корова 10 раз. 20 приседаний без веса и 20 ягодичных мостов.'],
+ ['Приседания с рюкзаком','4×20','Рюкзак обнять на груди. Стопы чуть шире плеч, носки слегка врозь. Садишься назад, как на стул, колени смотрят туда же, куда носки. Спина ровная, пятки не отрываются.'],
+ ['Болгарские выпады, нога на диване','3×12 на ногу','Встань в шаге от дивана спиной к нему, носок задней ноги на диван. Опускайся прямо вниз, пока переднее бедро не станет параллельно полу. Колено не заваливается внутрь. Корпус чуть вперёд — больше работают ягодицы.'],
+ ['Румынская тяга с рюкзаком','3×12','Рюкзак в руках, колени чуть согнуты. Отводишь таз назад, рюкзак скользит вдоль ног до середины голени, спина прямая как доска. Почувствовала натяжение сзади бедра — поднимаешься, сжимая ягодицы. Щемит спину — пропусти.'],
+ ['Ягодичный мост на одной ноге','3×15 на ногу','Лёжа на спине, одна нога согнута, вторая вытянута вверх. Давишь пяткой в пол и поднимаешь таз, сжимая ягодицу, пауза 1 сек наверху. Поясницу не прогибать: поднимает ягодица, а не спина.'],
+ ['Стульчик у стены','3×60 сек','Спиной к стене съезжаешь вниз, пока бёдра не станут параллельно полу. Колени над пятками. Держишь.'],
+ ['Финишер: выпрыгивания + прыжковые выпады','4 раунда 30/15 сек','30 сек выпрыгиваний из приседа, мягко на носки. Потом выпады со сменой ног в прыжке. 15 сек отдыха, 4 круга. Болит спина или колени — то же без прыжков.'],
+ ['Пресс: обратные скручивания','3×15','Лёжа, руки вдоль тела, колени согнуты под 90°. Подкручиваешь таз и отрываешь его от пола, колени к груди. Опускаешь медленно, без рывков.'],
+ ['Пресс: боковая планка','3×30 сек на сторону','На локте точно под плечом, тело одной линией от головы до стоп, таз не провисает. Тяжело — с колен.'],
+ ['Пресс: вакуум','3×20 сек','Выдохнуть весь воздух, втянуть живот к позвоночнику и держать 15–20 сек. Тренирует внутреннюю мышцу, которая держит талию. Лучше натощак.']];
+const W_B=[
+ ['Разминка','5 мин','Круги руками и плечами по 10, кошка-корова 10 раз, птица-собака 10 раз, 10 отжиманий с колен.'],
+ ['Отжимания','4×макс','Руки чуть шире плеч, тело ровной линией, живот напряжён. Опускаешься грудью к полу, локти под 45° к телу. Тяжело — с колен или от края дивана.'],
+ ['Обратные отжимания от стула','4×12–15','Спиной к устойчивому стулу, ладони на краю, ноги согнуты. Сгибаешь локти назад до 90°, выжимаешь вверх. Плечи вниз, не к ушам. Убирает «крылышки».'],
+ ['Тяга рюкзака с опорой','4×12 на руку','Одна рука и колено на диване или стуле, спина ровная. Второй рукой тянешь рюкзак к поясу, локоть вдоль тела, сводишь лопатку. Опора бережёт спину.'],
+ ['Сгибания рук с рюкзаком','3×15','Стоя, рюкзак за ручку или бутылки в руках. Локти прижаты к бокам, сгибаешь руки к плечам, опускаешь медленно. Не раскачиваться.'],
+ ['Пайк-отжимания','3×8','Встань «домиком»: таз вверх, ладони и стопы на полу. Сгибаешь локти, опуская макушку к полу между ладонями, выжимаешь обратно. Тяжело — поставь стопы ближе к рукам.'],
+ ['Финишер: скалолаз + бёрпи','4 раунда 30/15 сек','Скалолаз: из упора лёжа быстро по очереди подтягиваешь колени к груди. Бёрпи: присела, руки на пол, ноги назад в упор, обратно, встала. Щемит спину — ноги назад шагом, без прыжка.'],
+ ['Пресс: мёртвый жук','3×12','Лёжа, руки вверх, ноги согнуты под 90°. Поясница всё время прижата к полу. Опускаешь противоположные руку и ногу, возвращаешь, меняешь стороны.'],
+ ['Пресс: планка с касанием плеч','3×30 сек','Упор на прямых руках, ноги чуть шире. По очереди касаешься рукой противоположного плеча, таз не раскачивается.'],
+ ['Пресс: вакуум','3×20 сек','Выдохнуть весь воздух, втянуть живот к позвоночнику и держать 15–20 сек.']];
+const W_R=[
+ ['Пресс: планка','3×45 сек','На локтях, тело прямой линией, живот и ягодицы напряжены, поясница не провисает.'],
+ ['Птица-собака','2×10 на сторону','На четвереньках вытягиваешь противоположные руку и ногу, пауза 2 сек, спина ровная. Лучшее упражнение для спины, которая щемит.'],
+ ['Пресс: вакуум','3×20 сек','Выдохнуть весь воздух, втянуть живот к позвоночнику и держать 15–20 сек.'],
+ ['Растяжка шеи и плеч','5 мин','Наклоны головы к плечам по 20 сек. Руки в замок за спиной, раскрыть грудь, 30 сек. Круги плечами.'],
+ ['Растяжка бёдер и ягодиц','5 мин','Выпад с коленом на полу, таз вперёд, 30 сек на сторону. Лёжа закинуть щиколотку на колено и притянуть ногу к себе, 30 сек на сторону.']];
+const VQ={'Разминка':'разминка перед домашней тренировкой 5 минут','Растяжка шеи и плеч':'растяжка шеи и плеч после работы за компьютером','Растяжка бёдер и ягодиц':'растяжка бёдер и ягодиц','Финишер: выпрыгивания + прыжковые выпады':'прыжковые выпады и выпрыгивания из приседа техника','Финишер: скалолаз + бёрпи':'скалолаз и бёрпи техника для начинающих'};
+const vq=n=>VQ[n]||n.replace(/^Пресс: /,'')+' техника выполнения';
+const days=[{d:'Пн',t:'A',p:'T',n:'Ноги и ягодицы',x:W_A},{d:'Вт',t:'B',p:'T',n:'Руки, спина, кор',x:W_B},{d:'Ср',t:'R',p:'W',n:'Уборка, переложить еду',x:W_R},{d:'Чт',t:'A',p:'T',n:'Ноги и ягодицы',x:W_A},{d:'Пт',t:'B',p:'T',n:'Руки, спина, кор',x:W_B},{d:'Сб',t:'R',p:'S',n:'Полдня работы, гости',x:W_R},{d:'Вс',t:'R',p:'U',n:'Покупки, готовка, план',x:W_R}];
+let sel=today;
+const checks=store.get('plan.checks2',{});
+const weekEl=document.getElementById('week'),exEl=document.getElementById('ex');
+function renderWeek(){
+  weekEl.innerHTML=days.map((x,i)=>`<button type="button" class="slot ${x.t}${i===sel?' sel':''}" data-i="${i}" aria-pressed="${i===sel}"><b>${x.d}</b><span class="tg">${x.t==='R'?'Отдых':'Трен. '+x.t}</span><small>${x.n}</small>${i===today?'<span class="today">сегодня</span>':''}</button>`).join('');
+  const x=days[sel];
+  document.getElementById('dTitle').textContent=`${x.d}: ${x.t==='R'?'отдых, пресс и растяжка':'тренировка '+x.t+', '+x.n.toLowerCase()}`;
+  exEl.innerHTML=x.x.map((e,j)=>{const id=`w${weekNo}_${sel}_${j}`,on=!!checks[id];return `<li class="${on?'done':''}"><input type="checkbox" id="${id}" ${on?'checked':''}><label for="${id}">${e[0]}</label><span class="r">${e[1]}</span><button type="button" class="how" aria-expanded="false">Как</button><div class="hw" hidden>${e[2]}<br><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(vq(e[0]))}" target="_blank" rel="noopener">Видео на YouTube ↗</a></div></li>`}).join('');
+}
+weekEl.addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;sel=+b.dataset.i;renderWeek();renderDay()});
+document.getElementById('dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;renderWeek();renderDay()});
+exEl.addEventListener('click',e=>{const b=e.target.closest('.how');if(!b)return;const h=b.nextElementSibling;h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden));b.textContent=h.hidden?'Как':'Скрыть'});
+exEl.addEventListener('change',e=>{checks[e.target.id]=e.target.checked;store.set('plan.checks2',checks);e.target.closest('li').classList.toggle('done',e.target.checked)});
+document.getElementById('reset').addEventListener('click',()=>{for(const k in checks)if(k.startsWith(`w${weekNo}_${sel}_`))delete checks[k];store.set('plan.checks2',checks);renderWeek()});
+renderWeek();
+
+const kinds={sleep:['Сон','var(--sleep)'],food:['Еда','var(--food)'],work:['Работа','var(--work)'],train:['Тренировка','var(--train)'],head:['Голова','var(--head)'],proj:['Свои проекты','var(--proj)'],home:['Дела','var(--home)'],chill:['Отдых','var(--chillr)']};
+const UP=[0,0.25,'home','Подъём','Вода, креатин, шторы',1],END=[14.75,15.5,'head','Растяжка, уход, выгрузка','10 мин растяжки, вечерний уход 3 мин, 5 мин мыслей на бумагу',0],SLEEP=[15.5,24,'sleep','Сон','8 часов',1];
+const plans={
+ T:[UP,[0.25,1.25,'train','Тренировка','До завтрака. Кружится голова — полбанана заранее',1],[1.25,1.75,'food','Душ, уход, завтрак','Маленькая порция второго блюда + яйцо',0],[1.75,9.25,'work','Работа над моделями','Одним куском. В середине обед: контейнер с курицей',0],[9.25,9.75,'food','Ужин','Большая порция второго блюда',0],[9.75,10,'head','Время тревоги, 15 мин','Записать мысли и что с ними делать',0],[10,12,'proj','Свои проекты','Моды, плагины, аватары, портфолио, учёба',0],[12,12.5,'home','Дела и творог','Сообщения, заказы, быт. Творог с ягодами',0],[12.5,14.75,'chill','Своё время','Игры, друзья, сериалы. В Пт можно гости',0],END,SLEEP],
+ W:[UP,[0.25,0.75,'train','Пресс и растяжка','20 минут, лёгкий день',1],[0.75,1.25,'food','Душ, уход, завтрак','Маленькая порция второго блюда + яйцо',0],[1.25,8.75,'work','Работа над моделями','В середине обед: контейнер с курицей',0],[8.75,9.25,'home','Уборка','30 минут: пол, кухня, стол',0],[9.25,9.75,'food','Ужин','Большая порция второго блюда',0],[9.75,10,'head','Время тревоги, 15 мин','Записать мысли и что с ними делать',0],[10,12,'proj','Свои проекты','Моды, плагины, аватары, портфолио',0],[12,12.25,'home','Переложить еду, творог','Контейнеры из морозилки в холодильник',0],[12.25,14.75,'chill','Своё время','Игры, друзья, сериалы',0],END,SLEEP],
+ S:[UP,[0.25,0.75,'train','Пресс и растяжка','20 минут',1],[0.75,1.25,'food','Душ, уход, завтрак','',0],[1.25,5.25,'work','Работа, полдня','Доделки и заказы, без новых больших задач',0],[5.25,5.75,'food','Обед','Контейнер',0],[5.75,7,'home','Покупки на неделю','Список во вкладке «Еда»',0],[7,8,'proj','Свои проекты','Или отдых, если неделя была тяжёлая',0],[8,9,'food','Ужин и сборы','Перед выходом творог или контейнер',0],[9,15.5,'chill','Гости, бар, друзья','До талого',0],[15.5,24,'sleep','Сон','Можно до 01:00, но в Вс подъём не позже 09:00',1]],
+ U:[UP,[0.25,0.75,'train','Пресс и растяжка','20 минут',1],[0.75,1.25,'food','Душ, уход, завтрак','',0],[1.25,3.25,'food','Готовка на неделю','Если сегодня не вышло — в любой свободный день',0],[3.25,3.75,'home','Разложить','11 в холодильник, 8 в морозилку',0],[3.75,4.25,'food','Обед','Свежая еда из готовки',0],[4.25,5.25,'home','Уборка','',0],[5.25,8.5,'proj','Свои проекты или работа','',0],[8.5,9,'food','Ужин','',0],[9,9.5,'head','План недели и время тревоги','3 главные задачи на каждый день',0],[9.5,14.75,'chill','Отдых','Восстановиться перед неделей',0],END,SLEEP]};
+const fmt=h=>{const m=Math.round((((h%24)+24)%24)*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const wakeIn=document.getElementById('wake');wakeIn.value=store.get('plan.wake',8);
+document.getElementById('legend').innerHTML=Object.values(kinds).map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('');
+function renderDay(){
+  const w=+wakeIn.value;document.getElementById('wakeOut').textContent=fmt(w);
+  const plan=plans[days[sel].p];
+  document.getElementById('dtabs').innerHTML=days.map((x,i)=>`<button type="button" class="tab${i===sel?' on':''}" data-i="${i}" aria-pressed="${i===sel}">${x.d}</button>`).join('');
+  const free=plan.filter(p=>p[2]==='chill').reduce((a,p)=>a+p[1]-p[0],0);
+  document.getElementById('free').textContent=`${days[sel].d}: свободного времени ${String(free).replace('.',',')} ч`;
+  drawRing();
+  document.getElementById('sched').innerHTML=plan.map(p=>`<li class="${p[5]?'anchor':''}"><span class="t">${fmt(w+p[0])}</span><span class="dot" style="background:${kinds[p[2]][1]}"></span><div><b>${p[3]}</b><small>${p[4]}</small></div></li>`).join('');
+}
+const ring=document.getElementById('ring');
+const ang=h=>h/24*2*Math.PI-Math.PI/2;
+const pt=(cx,cy,r,h)=>[cx+r*Math.cos(ang(h)),cy+r*Math.sin(ang(h))];
+function arc(cx,cy,r,a,b){const[x1,y1]=pt(cx,cy,r,a),[x2,y2]=pt(cx,cy,r,b);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${b-a>12?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+function drawRing(){
+  const W=ring.clientWidth,H=ring.clientHeight;if(!W)return;
+  const w=+wakeIn.value,plan=plans[days[sel].p],cx=W/2,cy=H/2,R0=Math.min(W,H)/2,sw=Math.max(20,R0*0.17),R=R0-sw/2-52,gap=0.06;
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R+sw/2+8}" fill="none" stroke="var(--line)"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2-8}" fill="none" stroke="var(--line)"/>`;
+  for(const p of plan){const a=w+p[0]+gap,b=w+p[1]-gap;if(b<=a)continue;s+=`<path d="${arc(cx,cy,R,a,b)}" fill="none" stroke="${kinds[p[2]][1]}" stroke-width="${sw}"><title>${fmt(w+p[0])} ${p[3]}</title></path>`}
+  for(let h=0;h<24;h++){const big=h%6===0,[x1,y1]=pt(cx,cy,R+sw/2+8,h),[x2,y2]=pt(cx,cy,R+sw/2+(big?18:13),h);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="${big?2:1}" stroke-opacity="${big?.9:.4}"/>`}
+  for(const h of [0,6,12,18]){const side=h%12!==0,[x,y]=pt(cx,cy,R+sw/2+(side?30:28),h);s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="var(--mute)">${String(h).padStart(2,'0')}:00</text>`}
+  for(const p of plan.filter(p=>p[1]-p[0]>=2)){const[x,y]=pt(cx,cy,R,w+(p[0]+p[1])/2);s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="${R<110?12:14}" font-weight="600" fill="#fff" style="stroke:#0005;stroke-width:3px">${p[3].startsWith('Сво')?(p[2]==='proj'?'Проекты':'Отдых'):p[3].split(/[ ,]/)[0]}</text>`}
+  const fs=Math.min(48,R*0.32);
+  s+=`<text x="${cx}" y="${cy-fs*0.55}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--wine)" style="stroke:none">${days[sel].d}</text><text x="${cx}" y="${cy+fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--ink)" style="stroke:none">${fmt(w)}</text><text x="${cx}" y="${cy+fs*0.35+22}" text-anchor="middle" font-size="14" fill="var(--mute)" style="stroke:none">сон с ${fmt(w+plan[plan.length-1][0])}</text>`;
+  ring.innerHTML=s;
+}
+wakeIn.addEventListener('input',()=>{store.set('plan.wake',+wakeIn.value);renderDay()});
+const roRing=new ResizeObserver(drawRing);roRing.observe(ring);
+renderDay();
+
+const menus=[
+ {n:'Классика',L:'Курица с паприкой',Lc:'курица 130 + гречка 150 + овощи 200 г',R:'Рагу из фарша с фасолью',S:'рагу 250 + рис 80 г',B:'рагу 300 + рис 100 г',
+  buy:[['Куриное бедро без кожи','1,2 кг'],['Фарш куриный или индейки','1,6 кг'],['Гречка','400 г'],['Рис','350 г'],['Замороженные овощи','2,4 кг'],['Фасоль консервированная','2 банки'],['Томатная паста','1 банка'],['Лук','2 шт']],
+  cook:['<b>Курица:</b> натереть 1 ч.л. соли, 2 ч.л. паприки, 1 ч.л. сушёного чеснока, 1 ст.л. масла. Духовка 200°, 40 мин.','<b>Овощи:</b> 1,4 кг на второй противень, ½ ч.л. соли, 1 ст.л. масла, 25 мин.','<b>Крупы:</b> гречка 400 г и рис 350 г в двух кастрюлях, воды вдвое больше, по ½ ч.л. соли, 20 мин.','<b>Рагу:</b> 1 ст.л. масла, 2 луковицы, фарш 1,6 кг, 10 мин. Плюс 1 кг овощей, томатная паста, фасоль без жидкости, 1,5 ч.л. соли, перец, 1 ч.л. зиры. 20 мин.','<b>Яйца:</b> 10 шт, 10 мин.']},
+ {n:'Терияки',L:'Курица терияки',Lc:'курица 130 + рис 150 + брокколи 200 г',R:'Тефтели в томате',S:'тефтели с соусом 250 + гречка 80 г',B:'тефтели 300 + гречка 100 г',
+  buy:[['Куриное бедро без кожи','1,2 кг'],['Фарш индейки','1,6 кг'],['Рис','400 г'],['Гречка','350 г'],['Брокколи замороженная','1,4 кг'],['Овощная смесь замороженная','1 кг'],['Томаты в собственном соку','2 банки'],['Лук','2 шт']],
+  cook:['<b>Курица:</b> 4 ст.л. соевого соуса, 1 ст.л. мёда, 3 зубчика чеснока, 1 ч.л. имбиря. Соль не нужна. Духовка 200°, 35–40 мин.','<b>Брокколи:</b> 1,4 кг на второй противень, 1 ст.л. масла, щепотка соли, 20 мин.','<b>Крупы:</b> рис 400 г и гречка 350 г, по ½ ч.л. соли, 20 мин.','<b>Тефтели:</b> фарш 1,6 кг + 1 яйцо + 1 мелкая луковица + 1,5 ч.л. соли + перец. Скатать ~40 шт, противень, 200° 20 мин.','<b>Соус:</b> 1 ст.л. масла, луковица, 1 кг овощей, 2 банки томатов, 2 ч.л. итальянских трав, 10 мин. Тефтели в соус ещё на 10 мин.','<b>Яйца:</b> 9 шт, 10 мин.']},
+ {n:'Карри и чили',L:'Курица карри',Lc:'курица 130 + рис 150 + капуста 200 г',R:'Чили с фасолью',S:'чили 250 + гречка 80 г',B:'чили 300 + гречка 100 г',
+  buy:[['Куриное бедро без кожи','1,2 кг'],['Фарш куриный или индейки','1,6 кг'],['Рис','400 г'],['Гречка или булгур','350 г'],['Цветная капуста заморож.','1,4 кг'],['Перец болгарский заморож.','1 кг'],['Фасоль красная','2 банки'],['Кукуруза','1 банка'],['Томаты в собственном соку','1 банка'],['Йогурт натуральный','200 г'],['Лук','2 шт']],
+  cook:['<b>Курица:</b> кусками. 1 ст.л. масла, луковица, курица 10 мин. Плюс 2 ч.л. карри, 3 ст.л. томатов из банки, 1 ч.л. соли, 5 мин. Снять с огня, вмешать йогурт.','<b>Капуста:</b> 1,4 кг на противень, 1 ст.л. масла, щепотка соли, 200° 25 мин.','<b>Крупы:</b> рис 400 г и гречка 350 г, по ½ ч.л. соли, 20 мин.','<b>Чили:</b> 1 ст.л. масла, луковица, фарш 1,6 кг, 10 мин. Плюс перец, фасоль, кукуруза, остаток томатов, 2 ч.л. паприки, 1 ч.л. зиры, чили по вкусу, 1,5 ч.л. соли. 20 мин.','<b>Яйца:</b> 10 шт, 10 мин.']},
+ {n:'Рыбная',L:'Рыба с лимоном',Lc:'рыба 140 + картофель 200 + овощи 150 г',R:'Плов с курицей',S:'плов 300 г',B:'плов 370 г',
+  buy:[['Филе минтая или хека','1,2 кг'],['Куриное бедро без кожи','1,6 кг'],['Картофель','1,4 кг'],['Рис','350 г'],['Морковь','1 кг'],['Замороженные овощи','1 кг'],['Лук','2 шт'],['Лимон','1 шт'],['Чеснок','1 головка']],
+  cook:['<b>Накануне:</b> рыбу из морозилки переложить в холодильник.','<b>Картофель:</b> 1,4 кг дольками, 1 ст.л. масла, ½ ч.л. соли, паприка. Духовка 200°, 35 мин.','<b>Рыба:</b> на второй противень, 1 ч.л. соли, паприка, кружки лимона, 1 ст.л. масла, 20 мин. Овощи 1 кг рядом или в микроволновке.','<b>Плов:</b> казан, 1 ст.л. масла, курица кусками 1,6 кг, 10 мин. Плюс лук и морковь соломкой, 10 мин. 2 ч.л. зиры, 1,5 ч.л. соли.','<b>Рис:</b> 350 г промыть, выложить сверху, залить 700 мл воды, воткнуть головку чеснока. Под крышкой на слабом огне 30 мин, не мешать.','<b>Яйца:</b> 10 шт, 10 мин.']},
+ {n:'Грузинская',L:'Курица по-грузински',Lc:'курица 130 + булгур 150 + стручковая фасоль 200 г',R:'Ленивые голубцы',S:'голубцы 330 г',B:'голубцы 400 г',
+  buy:[['Куриное бедро без кожи','1,2 кг'],['Фарш куриный или индейки','1,6 кг'],['Булгур','400 г'],['Рис','350 г'],['Стручковая фасоль заморож.','1,4 кг'],['Капуста белокочанная','1 кг'],['Томаты в собственном соку','1 банка'],['Томатная паста','1 банка'],['Лук','3 шт']],
+  cook:['<b>Курица:</b> кусками. 1 ст.л. масла, луковица, курица 10 мин. Плюс банка томатов, 4 зубчика чеснока, 2 ч.л. хмели-сунели, 1 ч.л. соли. Тушить 25 мин.','<b>Булгур:</b> 400 г, воды вдвое больше, ½ ч.л. соли, 15 мин.','<b>Стручковая фасоль:</b> 1,4 кг отварить 7 мин или запечь с 1 ст.л. масла.','<b>Голубцы:</b> сырой рис 350 г промыть, смешать с фаршем 1,6 кг, мелкой капустой 1 кг, 2 луковицами, 1 яйцом, 1,5 ч.л. соли, перцем, 1 ч.л. паприки.','<b>В духовку:</b> в форму, залить томатной пастой с 400 мл воды. Под фольгой 200° 45 мин, без неё 15 мин.','<b>Яйца:</b> 9 шт, 10 мин.']}];
+const always=[['Творог 5%, пачки по 200 г','8 шт'],['Яйца','10 шт'],['Замороженные ягоды','750 г'],['Фрукты','7 шт'],['Тунец, запас','3 банки'],['Хлебцы','1 пачка']];
+let mi=store.get('plan.menu',weekNo%5);
+const sc=store.get('plan.shop2',{});
+const shopEl=document.getElementById('shop'),shop2El=document.getElementById('shop2');
+const li=(id,t,q)=>`<li><input type="checkbox" id="${id}" ${sc[id]?'checked':''}><label for="${id}">${t}</label><span class="q">${q}</span></li>`;
+function renderFood(){
+  const m=menus[mi];
+  document.getElementById('mtabs').innerHTML=menus.map((x,i)=>`<button type="button" class="tab${i===mi?' on':''}" data-i="${i}" aria-pressed="${i===mi}" style="padding:0 14px">${x.n}</button>`).join('');
+  const w0=+wakeIn.value;
+  document.getElementById('eat').innerHTML=[[fmt(w0+1.25),`${m.R}, маленькая порция + яйцо, после тренировки`,`${m.S} + 1 варёное яйцо · ~415 ккал`],[fmt(w0+5),m.L,`${m.Lc} · ~520 ккал`],[fmt(w0+9.25),`${m.R}, большая порция`,`${m.B} · ~410 ккал`],[fmt(w0+12.25),'Творог с ягодами','творог 200 г + ягоды 100 г · ~290 ккал, без готовки']].map(r=>`<li><span class="t">${r[0]}</span><span class="dot" style="background:var(--food)"></span><div><b>${r[1]}</b><small>${r[2]}</small></div></li>`).join('');
+  shopEl.innerHTML=m.buy.map((b,j)=>li(`m${mi}_${j}`,b[0],b[1])).join('');
+  shop2El.innerHTML=always.map((b,j)=>li(`a${j}`,b[0],b[1])).join('');
+  document.getElementById('cookTitle').textContent=`Готовка: ${m.L.toLowerCase()} и ${m.R.toLowerCase()}, ~2 часа`;
+  document.getElementById('cook').innerHTML=m.cook.map(c=>`<li>${c}</li>`).join('');
+}
+document.getElementById('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mi=+b.dataset.i;store.set('plan.menu',mi);renderFood()});
+for(const el of [shopEl,shop2El])el.addEventListener('change',e=>{sc[e.target.id]=e.target.checked;store.set('plan.shop2',sc)});
+document.getElementById('shopReset').addEventListener('click',()=>{for(const k in sc)delete sc[k];store.set('plan.shop2',sc);renderFood()});
+renderFood();
+wakeIn.addEventListener('input',renderFood);
+
+const ach=[['Недели 1–2','Начало пути','Мышцы болят, тело привыкает. Креатин может добавить 0,5–1 кг воды.'],['Недели 3–4','Прилив сил','Больше выносливости, крепче сон, фоновая тревога часто тише.'],['Недели 6–8','Зеркало заметило','Изменения видно глазами и по ленте на талии.'],['Неделя 12','Сверхчеловек','Изменения замечают другие.']];
+document.getElementById('ach').innerHTML=ach.map(a=>`<div><span class=\"wk\">${a[0]}</span><b>${a[1]}</b><p>${a[2]}</p></div>`).join('');
+
+const wk=[0,2,4,6,8,10,12],fields=[['waist','талия'],['belly','живот'],['hips','ягодицы'],['thigh','бедро'],['kg','вес']];
+const ms=store.get('plan.meas',{});const tb=document.getElementById('tb');
+tb.innerHTML=wk.map(n=>`<tr><td>${n===0?'Старт':n}</td>${fields.map(f=>`<td><input inputmode="decimal" id="m${n}_${f[0]}" aria-label="Неделя ${n}, ${f[1]}" value="${String(ms[n+'_'+f[0]]??'').replace(/[^0-9.,]/g,'')}"></td>`).join('')}</tr>`).join('');
+const cs=document.getElementById('cs');
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:null};
+function drawChart(){
+  const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;
+  const ser=[['waist','Талия','var(--wine)'],['belly','Живот','var(--gold)']].map(s=>({n:s[1],c:s[2],p:wk.map(n=>[n,num(ms[n+'_'+s[0]])]).filter(p=>p[1]!==null)}));
+  const all=ser.flatMap(s=>s.p.map(p=>p[1]));
+  if(!all.length){cs.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="var(--mute)">Впиши первые замеры, и появится линия</text>`;return}
+  const lo=Math.floor(Math.min(...all)-2),hi=Math.ceil(Math.max(...all)+2);
+  const L=40,Rm=68,T=14,B=30,x=n=>L+n/12*(W-L-Rm),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let s='';const step=Math.max(1,Math.round((hi-lo)/4));
+  for(let v=lo;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chill)" stroke-width="2"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+  for(const n of wk)if(W>=420||n%4===0)s+=`<text x="${x(n)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--mute)">${n===0?'старт':'нед '+n}</text>`;
+  for(const se of ser){if(!se.p.length)continue;s+=`<polyline fill="none" stroke="${se.c}" stroke-width="4" points="${se.p.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`+se.p.map(p=>`<rect x="${x(p[0])-5}" y="${y(p[1])-5}" width="10" height="10" fill="${se.c}" stroke="var(--edge)" stroke-width="2"/>`).join('');const l=se.p[se.p.length-1];s+=`<text x="${x(l[0])+10}" y="${y(l[1])+5}" font-size="14" font-weight="900" fill="${se.c}">${se.n}</text>`}
+  cs.innerHTML=s;
+}
+tb.addEventListener('input',e=>{ms[e.target.id.slice(1)]=e.target.value;store.set('plan.meas',ms);drawChart()});
+const roChart=new ResizeObserver(drawChart);roChart.observe(cs);drawChart();
+
+const DN=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const start=new Date(2026,11,5).getTime();
+function renderToday(){
+  const now=new Date(),h=now.getHours()+now.getMinutes()/60,w=+wakeIn.value,dd=days[today],pl=plans[dd.p];
+  const wkN=Math.min(12,Math.floor((now-start)/6048e5)+1);
+  document.getElementById('tDate').textContent=now<start?`${DN[today]}, ${now.getDate()} ${MN[now.getMonth()]} · старт в субботу, 5 декабря`:`${DN[today]}, ${now.getDate()} ${MN[now.getMonth()]} · неделя ${wkN} из 12`;
+  const rel=((h-w)%24+24)%24,i=Math.max(0,pl.findIndex(p=>rel>=p[0]&&rel<p[1])),cur=pl[i],nx=pl[(i+1)%pl.length];
+  document.getElementById('tNow').textContent=`Сейчас: ${cur[3]}, до ${fmt(w+cur[1])}`;
+  document.getElementById('tNext').textContent=`Дальше в ${fmt(w+nx[0])}: ${nx[3]}`;
+  const done=dd.x.filter((e,j)=>checks[`w${weekNo}_${today}_${j}`]).length;
+  document.getElementById('tTrain').textContent=dd.t==='R'?'Лёгкий день: пресс и растяжка':`Тренировка ${dd.t}: ${dd.n.toLowerCase()}`;
+  document.getElementById('tTrainSub').textContent=done===dd.x.length?`Всё сделано, ${done} из ${done}. Умница.`:`Сделано ${done} из ${dd.x.length}`;
+  document.getElementById('eatToday').innerHTML=document.getElementById('eat').innerHTML;
+}
+exEl.addEventListener('change',renderToday);wakeIn.addEventListener('input',renderToday);
+document.getElementById('mtabs').addEventListener('click',renderToday);
+renderToday();const tTimer=setInterval(renderToday,60000);
+const panes=['train','day','food','out','head','progress'];
+function show(){const h=location.hash.slice(1),t=panes.includes(h)?h:'day';for(const p of panes)document.getElementById('p-'+p).hidden=p!==t;for(const a of document.querySelectorAll('.nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+t);drawRing();drawChart()}
+window.addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+
+const TG=window.Telegram&&Telegram.WebApp;
+if(TG&&TG.initData!==undefined){try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}
+  document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank]');if(!a)return;e.preventDefault();TG.openLink(a.href)});}
+show();
+}
+</script>
+</body>
+</html>
