@@ -52,7 +52,7 @@ b{font-weight:600}
 .slot .today{font-size:13px;color:#fff;background:var(--wine);border-radius:99px;padding:1px 9px;margin-top:4px}
 .panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px}
 .stack3{display:grid;gap:16px;align-content:start}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--wine),var(--head))}@media(max-width:600px){.hot{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important}.hot .slot{min-height:76px!important;padding:10px 2px!important;gap:2px;border-radius:14px}.hot .slot b{font-size:17px}.hot .slot small,.hot .lg{display:none}.hot .slot .tg{font-size:12px}.hot .slot .today{font-size:0;width:6px;height:6px;padding:0;margin-top:4px}}@media(max-width:600px){.tabs{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.two>div:has(>.box){display:flex;flex-direction:column;gap:16px}.two>div:has(>.box)>.box:last-child{flex:1}@media(min-width:821px){.two>div:not(.box):not(:has(>.box)){position:sticky;top:16px;align-self:start}}.cookgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 28px}@media(max-width:820px){.cookgrid{grid-template-columns:minmax(0,1fr)}}.ex li>label:first-child{flex:0 0 40%}.ex li>label:first-child+.r{flex:1;max-width:none;text-align:left}
 .ex,.sched,.shop{list-style:none;padding:0;margin:0}
 .ex li,.shop li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:11px 0;border-bottom:.5px solid var(--line)}
 .ex li:last-child,.shop li:last-child,.sched li:last-child{border-bottom:0}
@@ -190,11 +190,11 @@ svg text{stroke:var(--bg)}
 
 <section class="band pane" id="p-day"><div class="wrap">
   <div class="two">
-    <div class="box"><p class="grp" id="tDate" style="margin-top:0"></p><h3 id="tNow"></h3><p class="note" id="tNext"></p></div>
+    <div class="box"><p class="grp" id="tDate" style="margin-top:0"></p><h3 id="tNow"></h3><p class="note" id="tNext"></p><div class="bar" aria-hidden="true"><i id="tBar"></i></div><p class="note" id="tBarTxt" style="margin-top:6px"></p></div>
     <div class="box"><p class="grp" style="margin-top:0">Тренировка</p><h3 id="tTrain"></h3><p class="note" id="tTrainSub"></p><p style="margin-top:10px"><a class="btn" href="#train" style="display:inline-flex;align-items:center;text-decoration:none">Открыть упражнения</a></p></div>
   </div>
   <div class="two" style="margin-top:16px">
-    <div class="box"><h3>Еда сегодня</h3><ul class="sched" id="eatToday"></ul></div>
+    <div class="box"><h3>Еда сегодня</h3><ul class="sched" id="eatToday"></ul><p class="note" style="margin-top:10px">~1650 ккал и ~135 г белка. Плюс фрукт или вкусняшка до 150 ккал.</p><p style="margin-top:10px"><a class="btn" href="#food" style="display:inline-flex;align-items:center;text-decoration:none">Меню и покупки</a></p></div>
     <div class="box">
       <h3>Сбилась? Вернуться за минуту</h3>
       <ul class="ex">
@@ -285,38 +285,15 @@ svg text{stroke:var(--bg)}
 
 <section class="band pane" id="p-food"><div class="wrap">
   <h2>Меню недели</h2>
-  <p class="lead">4 меню по кругу, каждую неделю новое. Готовишь 2 блюда раз в неделю в любой свободный день. Калории у всех меню примерно одинаковые.</p>
+  <p class="lead">5 меню по кругу, каждую неделю новое. Готовишь 2 блюда раз в неделю в любой свободный день. Калории у всех меню примерно одинаковые.</p>
   <div class="tabs" id="mtabs" role="group" aria-label="Меню" style="margin-top:14px"></div>
 
   <div class="two" style="margin-top:8px">
+    <div>
     <div class="box">
       <h3>Как есть каждый день</h3>
       <ul class="sched" id="eat"></ul>
       <p class="note" style="margin-top:10px">Итого ~1650 ккал и ~135 г белка, плюс фрукт или вкусняшка — около 1750–1800. Чай без сахара сколько хочешь, вечером травяной. Креатин 3–5 г, витамин D, магний вечером.</p>
-    </div>
-    <div class="box">
-      <h3>Покупки на это меню</h3>
-      <ul class="shop" id="shop"></ul>
-      <p class="grp">Каждую неделю</p>
-      <ul class="shop" id="shop2"></ul>
-      <p class="grp">Купить один раз</p>
-      <div class="chips"><span class="chip">20 контейнеров по 750 мл <i>для морозилки и микроволновки</i></span></div>
-      <p style="margin-top:14px"><button class="btn" id="shopReset" type="button">Очистить галочки</button></p>
-    </div>
-  </div>
-
-  <div class="two" style="margin-top:22px">
-    <div class="box">
-      <h3 id="cookTitle">Готовка, ~2 часа</h3>
-      <ol id="cook"></ol>
-      <p class="grp">Твоя кухня</p>
-      <p class="note">Казан небольшой: рагу, чили, плов и тефтели в соусе готовь в 2 захода или в форме в духовке. Аэрогриль заменяет духовку партиями: курица 180° 20–25 мин, рыба 180° 12 мин, картофель и овощи 200° 15–20 мин, масла 1 ч.л. на партию. Еду из контейнера греть в микроволновке 2–3 мин.</p>
-      <h3 style="margin-top:18px">Разложить</h3>
-      <div class="fridge">
-        <div class="cook"><b>0</b>готовка</div><div><b>1</b>холод.</div><div><b>2</b>холод.</div><div><b>3</b>холод.</div>
-        <div class="fz"><b>4</b>моро&shy;зилка</div><div class="fz"><b>5</b>моро&shy;зилка</div><div class="fz"><b>6</b>моро&shy;зилка</div>
-      </div>
-      <p class="note">19 контейнеров: 7 обедов, 6 маленьких и 6 больших порций второго блюда. 11 в холодильник, 8 в морозилку, вечером 3-го дня переложить. Готовку можно разбить на 2 раза по часу, по блюду.</p>
     </div>
     <div class="box">
       <h3>Соль, масло, специи</h3>
@@ -330,6 +307,30 @@ svg text{stroke:var(--bg)}
       <p class="grp">Держать дома, хватит на месяцы</p>
       <div class="chips"><span class="chip">Соль</span><span class="chip">Чёрный перец</span><span class="chip">Паприка</span><span class="chip">Сушёный чеснок</span><span class="chip">Итальянские травы</span><span class="chip">Зира</span><span class="chip">Карри</span><span class="chip">Хмели-сунели</span><span class="chip">Соевый соус</span><span class="chip">Мёд</span><span class="chip">Подсолнечное или оливковое масло</span></div>
     </div>
+    </div>
+    <div class="box">
+      <h3>Покупки на это меню</h3>
+      <ul class="shop" id="shop"></ul>
+      <p class="grp">Каждую неделю</p>
+      <ul class="shop" id="shop2"></ul>
+      <p class="grp">Купить один раз</p>
+      <div class="chips"><span class="chip">20 контейнеров по 750 мл <i>для морозилки и микроволновки</i></span></div>
+      <p style="margin-top:14px"><button class="btn" id="shopReset" type="button">Очистить галочки</button></p>
+    </div>
+  </div>
+
+  <div class="box" style="margin-top:22px">
+      <h3 id="cookTitle">Готовка, ~2 часа</h3>
+      <div class="cookgrid"><div><ol id="cook"></ol></div><div>
+      <p class="grp">Твоя кухня</p>
+      <p class="note">Казан небольшой: рагу, чили, плов и тефтели в соусе готовь в 2 захода или в форме в духовке. Аэрогриль заменяет духовку партиями: курица 180° 20–25 мин, рыба 180° 12 мин, картофель и овощи 200° 15–20 мин, масла 1 ч.л. на партию. Еду из контейнера греть в микроволновке 2–3 мин.</p>
+      <h3 style="margin-top:18px">Разложить</h3>
+      <div class="fridge">
+        <div class="cook"><b>0</b>готовка</div><div><b>1</b>холод.</div><div><b>2</b>холод.</div><div><b>3</b>холод.</div>
+        <div class="fz"><b>4</b>моро&shy;зилка</div><div class="fz"><b>5</b>моро&shy;зилка</div><div class="fz"><b>6</b>моро&shy;зилка</div>
+      </div>
+      <p class="note">19 контейнеров: 7 обедов, 6 маленьких и 6 больших порций второго блюда. 11 в холодильник, 8 в морозилку, вечером 3-го дня переложить. Готовку можно разбить на 2 раза по часу, по блюду.</p>
+      </div></div>
   </div>
 
   <div class="box" style="margin-top:22px">
@@ -343,7 +344,7 @@ svg text{stroke:var(--bg)}
 </div></section>
 
 <section class="band pane" id="p-out"><div class="wrap">
-  <p class="lead"><b>Одна свободная еда в неделю</b> без правил. На остальные выходы просто выбирай из левых колонок.</p>
+  <p class="lead"><b>Одна свободная еда в неделю</b> без правил. На остальные выходы просто выбирай из первых групп: «Лучший выбор» и «Бери смело».</p>
   <div class="two" style="margin-top:16px">
     <div class="box">
       <h3>Напитки</h3>
@@ -480,7 +481,7 @@ let sel=today;
 const checks=store.get('plan.checks2',{});
 const weekEl=document.getElementById('week'),exEl=document.getElementById('ex');
 function renderWeek(){
-  weekEl.innerHTML=days.map((x,i)=>`<button type="button" class="slot ${x.t}${i===sel?' sel':''}" data-i="${i}" aria-pressed="${i===sel}"><b>${x.d}</b><span class="tg">${x.t==='R'?'Отдых':'Трен. '+x.t}</span><small>${x.n}</small>${i===today?'<span class="today">сегодня</span>':''}</button>`).join('');
+  weekEl.innerHTML=days.map((x,i)=>`<button type="button" class="slot ${x.t}${i===sel?' sel':''}" data-i="${i}" aria-pressed="${i===sel}"><b>${x.d}</b><span class="tg">${x.t==='R'?'Отдых':'<span class="lg">Трен. </span>'+x.t}</span><small>${x.n}</small>${i===today?'<span class="today">сегодня</span>':''}</button>`).join('');
   const x=days[sel];
   document.getElementById('dTitle').textContent=`${x.d}: ${x.t==='R'?'отдых, пресс и растяжка':'тренировка '+x.t+', '+x.n.toLowerCase()}`;
   exEl.innerHTML=x.x.map((e,j)=>{const id=`w${weekNo}_${sel}_${j}`,on=!!checks[id];return `<li class="${on?'done':''}"><input type="checkbox" id="${id}" ${on?'checked':''}><label for="${id}">${e[0]}</label><span class="r">${e[1]}</span><button type="button" class="how" aria-expanded="false">Как</button><div class="hw" hidden>${e[2]}<br><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(vq(e[0]))}" target="_blank" rel="noopener">Видео на YouTube ↗</a></div></li>`}).join('');
@@ -601,6 +602,8 @@ function renderToday(){
   const rel=((h-w)%24+24)%24,i=Math.max(0,pl.findIndex(p=>rel>=p[0]&&rel<p[1])),cur=pl[i],nx=pl[(i+1)%pl.length];
   document.getElementById('tNow').textContent=`Сейчас: ${cur[3]}, до ${fmt(w+cur[1])}`;
   document.getElementById('tNext').textContent=`Дальше в ${fmt(w+nx[0])}: ${nx[3]}`;
+  const awake=15.5,pr=Math.min(1,Math.max(0,rel/awake));document.getElementById('tBar').style.width=(pr*100).toFixed(1)+'%';
+  document.getElementById('tBarTxt').textContent=rel>=awake?`День закончен, сон до ${fmt(w)}`:`Прошло ${Math.round(pr*100)}% дня · сон в ${fmt(w+awake)}`;
   const done=dd.x.filter((e,j)=>checks[`w${weekNo}_${today}_${j}`]).length;
   document.getElementById('tTrain').textContent=dd.t==='R'?'Лёгкий день: пресс и растяжка':`Тренировка ${dd.t}: ${dd.n.toLowerCase()}`;
   document.getElementById('tTrainSub').textContent=done===dd.x.length?`Всё сделано, ${done} из ${done}. Умница.`:`Сделано ${done} из ${dd.x.length}`;
